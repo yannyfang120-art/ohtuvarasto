@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <title>Varastot</title>
+  </head>
+  <body>
+    <h1>Varastot</h1>
+
+    {% if error %}
+      <p role="alert">{{ error }}</p>
+    {% endif %}
+
+    <h2>Luo varasto</h2>
+    <form action="{{ url_for('create_warehouse') }}" method="post">
+      <label for="nimi">Nimi</label>
+      <input id="nimi" name="nimi" value="{{ name }}" required>
+      <label for="tilavuus">Tilavuus</label>
+      <input id="tilavuus" name="tilavuus" type="number" min="0" step="any"
+             value="{{ capacity }}" required>
+      <button type="submit">Luo varasto</button>
+    </form>
+
+    <h2>Varastoluettelo</h2>
+    {% if varastot %}
+      {% for item in varastot %}
+        <section>
+          <h3>{{ item.nimi }}</h3>
+          <p>Tilavuus: {{ item.varasto.tilavuus }}</p>
+          <p>Saldo: {{ item.varasto.saldo }}</p>
+          <form action="{{ url_for('update_stock', varasto_id=loop.index0, toiminto='lisaa') }}"
+                method="post">
+            <label for="lisaa-{{ loop.index0 }}">Lisää määrä</label>
+            <input id="lisaa-{{ loop.index0 }}" name="maara" type="number" min="0" step="any" required>
+            <button type="submit">Lisää</button>
+          </form>
+          <form action="{{ url_for('update_stock', varasto_id=loop.index0, toiminto='ota') }}"
+                method="post">
+            <label for="ota-{{ loop.index0 }}">Ota määrä</label>
+            <input id="ota-{{ loop.index0 }}" name="maara" type="number" min="0" step="any" required>
+            <button type="submit">Ota</button>
+          </form>
+        </section>
+      {% endfor %}
+    {% else %}
+      <p>Varastoja ei ole vielä luotu.</p>
+    {% endif %}
+  </body>
+</html>
