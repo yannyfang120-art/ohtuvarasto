@@ -10,6 +10,9 @@
     {% if error %}
       <p role="alert">{{ error }}</p>
     {% endif %}
+    {% for message in get_flashed_messages() %}
+      <p role="status">{{ message }}</p>
+    {% endfor %}
 
     <h2>Luo varasto</h2>
     <form action="{{ url_for('create_warehouse') }}" method="post">
@@ -28,6 +31,7 @@
           <h3>{{ item.nimi }}</h3>
           <p>Tilavuus: {{ item.varasto.tilavuus }}</p>
           <p>Saldo: {{ item.varasto.saldo }}</p>
+          <p>Vapaa tila: {{ item.varasto.paljonko_mahtuu() }}</p>
           <form action="{{ url_for('update_stock', varasto_id=loop.index0, toiminto='lisaa') }}"
                 method="post">
             <label for="lisaa-{{ loop.index0 }}">Lisää määrä</label>

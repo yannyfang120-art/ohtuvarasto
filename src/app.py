@@ -1,8 +1,10 @@
 """Flask-käyttöliittymä varastoille."""
 
 import math
+import os
+import secrets
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 from varasto import Varasto
 
@@ -10,6 +12,9 @@ from varasto import Varasto
 def create_app():
     """Luo varastosovelluksen."""
     application = Flask(__name__)
+    application.config["SECRET_KEY"] = (
+        os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+    )
     varastot = []
 
     def render_index(error=None, name="", capacity=""):
@@ -57,10 +62,21 @@ def create_app():
             return render_index("Anna kelvollinen määrä (vähintään 0)."), 400
 
         varasto = varastot[varasto_id]["varasto"]
+        saldo_ennen = varasto.saldo
         if toiminto == "lisaa":
             varasto.lisaa_varastoon(parsed_amount)
+            muutos = varasto.saldo - saldo_ennen
+            if muutos < parsed_amount:
+                flash(f"Varastoon mahtui vain {muutos}.")
+            else:
+                flash(f"Varastoon lisättiin {muutos}.")
         else:
             varasto.ota_varastosta(parsed_amount)
+            muutos = saldo_ennen - varasto.saldo
+            if muutos < parsed_amount:
+                flash(f"Varastosta saatiin vain {muutos}.")
+            else:
+                flash(f"Varastosta otettiin {muutos}.")
         return redirect(url_for("index"))
 
     return application
